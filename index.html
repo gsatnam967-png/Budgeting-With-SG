@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budgeting With SG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,800;0,900;1,700&family=Sora:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--g:#15803d;--gl:#4ade80;--gd:#14532d;--gp:#f0fdf4;--b:#050c05;--ink:#111b11;--ch:#1c2e1c;--gr:#6b7280;--si:#e5e7eb;--wh:#ffffff;--cr:#f8faf8}
+html{scroll-behavior:smooth}
+body{font-family:'Sora',sans-serif;background:var(--cr);color:var(--ink);overflow-x:hidden;cursor:none}
+.cursor{position:fixed;width:12px;height:12px;background:var(--g);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1.5px solid var(--g);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .08s;opacity:.5}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:rgba(5,12,5,.95);backdrop-filter:blur(16px);border-bottom:1px solid rgba(74,222,128,.1)}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none}
+.logo-sq{width:36px;height:36px;background:var(--g);border-radius:7px;display:grid;place-items:center;font-family:'Fraunces',serif;font-size:16px;font-weight:900;color:#fff;flex-shrink:0}
+.logo-name{font-family:'Fraunces',serif;font-size:16px;font-weight:800;color:#fff}
+.logo-name em{font-style:normal;color:var(--gl)}
+.nav-links{display:flex;align-items:center;gap:2rem;list-style:none}
+.nav-links a{font-size:12px;font-weight:500;color:rgba(255,255,255,.5);text-decoration:none;letter-spacing:.8px;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover{color:var(--gl)}
+.nav-btn{background:var(--g)!important;color:#fff!important;padding:8px 18px;border-radius:6px}
+.hero{min-height:100vh;background:var(--b);display:flex;flex-direction:column;justify-content:center;padding:0 5%;padding-top:68px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 100%,rgba(21,128,61,.14) 0%,transparent 70%)}
+.hero-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(74,222,128,.08) 1px,transparent 1px);background-size:40px 40px}
+.hero-inner{position:relative;z-index:2;max-width:900px;margin:0 auto;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(21,128,61,.15);border:1px solid rgba(74,222,128,.25);border-radius:100px;padding:7px 18px;font-size:11px;font-weight:600;color:var(--gl);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2.5rem;animation:up .8s ease both}
+.hero-badge span{width:6px;height:6px;background:var(--gl);border-radius:50%;animation:blink 1.8s infinite;flex-shrink:0}
+.hero h1{font-family:'Fraunces',serif;font-size:clamp(52px,8vw,100px);font-weight:900;color:#fff;line-height:.95;letter-spacing:-3px;margin-bottom:1.8rem;animation:up .8s .1s ease both}
+.hero h1 i{font-style:italic;color:var(--gl);display:block}
+.hero-sub{font-size:18px;font-weight:300;color:rgba(255,255,255,.45);max-width:520px;margin:0 auto 3rem;line-height:1.8;animation:up .8s .2s ease both}
+.hero-btns{display:flex;align-items:center;justify-content:center;gap:1rem;animation:up .8s .3s ease both}
+.btn-g{background:var(--g);color:#fff;padding:15px 32px;border-radius:8px;font-size:15px;font-weight:500;text-decoration:none;transition:background .2s,transform .2s}
+.btn-g:hover{background:var(--gl);transform:translateY(-2px)}
+.btn-o{color:rgba(255,255,255,.5);font-size:15px;font-weight:400;text-decoration:none;display:flex;align-items:center;gap:6px;transition:color .2s}
+.btn-o:hover{color:#fff}
+.btn-o::after{content:'↓'}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);border-radius:16px;margin-top:5rem;animation:up .8s .4s ease both;overflow:hidden}
+.hstat{background:var(--b);padding:32px 28px;transition:background .3s}
+.hstat:hover{background:rgba(21,128,61,.08)}
+.hstat-n{font-family:'Fraunces',serif;font-size:44px;font-weight:900;color:var(--gl);line-height:1;margin-bottom:8px}
+.hstat-l{font-size:13px;font-weight:300;color:rgba(255,255,255,.4);line-height:1.5}
+.tick{background:var(--g);padding:11px 0;overflow:hidden;white-space:nowrap}
+.tick-in{display:inline-flex;animation:ticker 28s linear infinite}
+.tick-item{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:rgba(255,255,255,.85);padding:0 3rem;letter-spacing:.5px;text-transform:uppercase}
+.tick-item::before{content:'◆';margin-right:1rem;opacity:.5}
+section{padding:110px 5%}
+.slabel{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:var(--g);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:10px}
+.slabel::before{content:'';width:28px;height:2px;background:var(--g);display:inline-block}
+.stitle{font-family:'Fraunces',serif;font-size:clamp(34px,4.5vw,58px);font-weight:900;line-height:1.0;letter-spacing:-2px;margin-bottom:1.5rem}
+.mindset{background:var(--wh);display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center}
+.mind-desc{font-size:16px;font-weight:300;color:var(--gr);line-height:1.9;margin-bottom:1.8rem}
+.mind-quote{background:var(--gp);border-left:4px solid var(--g);padding:22px 26px;border-radius:0 12px 12px 0;margin-bottom:1.8rem}
+.mind-quote p{font-family:'Fraunces',serif;font-size:19px;font-style:italic;color:var(--ch);line-height:1.5}
+.mind-quote cite{font-size:12px;font-weight:600;color:var(--g);margin-top:8px;display:block;font-style:normal;letter-spacing:.5px}
+.mind-cards{display:flex;flex-direction:column;gap:14px}
+.mcard{display:flex;gap:18px;align-items:flex-start;padding:22px;border:1px solid var(--si);border-radius:12px;background:var(--cr);transition:border-color .3s,box-shadow .3s}
+.mcard:hover{border-color:var(--g);box-shadow:0 4px 20px rgba(21,128,61,.08)}
+.mcard-icon{width:42px;height:42px;flex-shrink:0;background:var(--g);border-radius:10px;display:grid;place-items:center;font-size:18px}
+.mcard h4{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.mcard p{font-size:13px;font-weight:300;color:var(--gr);line-height:1.6}
+.rules{background:var(--b);position:relative;overflow:hidden}
+.rules .stitle{color:#fff}
+.rules .slabel{color:var(--gl)}
+.rules .slabel::before{background:var(--gl)}
+.rules-sub{font-size:16px;font-weight:300;color:rgba(255,255,255,.4);max-width:500px;line-height:1.8;margin-bottom:56px}
+.rules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);border-radius:16px;overflow:hidden}
+.rcard{background:var(--b);padding:38px 32px;position:relative;overflow:hidden;transition:background .3s}
+.rcard:hover{background:rgba(21,128,61,.07)}
+.rcard::before{content:'';position:absolute;top:0;left:0;width:3px;height:0;background:var(--g);transition:height .4s ease}
+.rcard:hover::before{height:100%}
+.rnum{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:var(--g);letter-spacing:2px;margin-bottom:18px;display:block}
+.rcard h3{font-family:'Fraunces',serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:10px;line-height:1.2}
+.rcard p{font-size:13.5px;font-weight:300;color:rgba(255,255,255,.45);line-height:1.7}
+.rarr{position:absolute;bottom:22px;right:22px;font-size:18px;color:var(--g);opacity:0;transition:opacity .3s,transform .3s}
+.rcard:hover .rarr{opacity:1;transform:translate(3px,-3px)}
+.psych{background:var(--cr)}
+.psych-grid{display:grid;grid-template-columns:5fr 3fr 3fr;grid-template-rows:auto auto;gap:18px;margin-top:56px}
+.pc{border-radius:16px;padding:36px}
+.pc.big{background:var(--ch);grid-row:span 2;display:flex;flex-direction:column;justify-content:flex-end;min-height:400px;position:relative;overflow:hidden}
+.pc.big::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(21,128,61,.25) 0%,transparent 60%)}
+.pc.big .ghost{position:absolute;top:-20px;right:-30px;font-family:'Fraunces',serif;font-size:180px;font-weight:900;color:rgba(255,255,255,.03);line-height:1;pointer-events:none}
+.pc.big .ptag{display:inline-block;background:var(--g);color:#fff;font-size:10px;font-weight:600;padding:4px 12px;border-radius:100px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px;position:relative}
+.pc.big h3{font-family:'Fraunces',serif;font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin-bottom:10px;position:relative}
+.pc.big p{font-size:14px;font-weight:300;color:rgba(255,255,255,.55);line-height:1.8;position:relative}
+.pc.sm{background:var(--wh);border:1px solid var(--si);transition:border-color .3s,transform .3s}
+.pc.sm:hover{border-color:var(--g);transform:translateY(-4px)}
+.pc.sm.inv{background:var(--g);border-color:var(--g)}
+.pc.sm .pi{font-size:26px;display:block;margin-bottom:14px}
+.pc.sm h4{font-family:'Fraunces',serif;font-size:18px;font-weight:800;color:var(--ink);margin-bottom:8px}
+.pc.sm.inv h4,.pc.sm.inv p{color:#fff}
+.pc.sm p{font-size:13px;font-weight:300;color:var(--gr);line-height:1.6}
+.pc.sm.inv p{color:rgba(255,255,255,.85)}
+.calc-s{background:var(--wh);display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:start}
+.calc-desc{font-size:16px;font-weight:300;color:var(--gr);line-height:1.9;margin-bottom:2rem}
+.ctips{display:flex;flex-direction:column;gap:11px}
+.ctip{font-size:14px;font-weight:300;color:var(--ink);display:flex;align-items:center;gap:10px}
+.ctip::before{content:'';width:7px;height:7px;flex-shrink:0;background:var(--g);border-radius:50%}
+.cbox{background:var(--cr);border:1px solid var(--si);border-radius:20px;padding:40px}
+.cbox h3{font-family:'Fraunces',serif;font-size:22px;font-weight:800;color:var(--ink);margin-bottom:6px}
+.csub{font-size:13px;color:var(--gr);margin-bottom:28px}
+.ig{margin-bottom:18px}
+.ig label{display:block;font-size:11px;font-weight:600;color:var(--gr);letter-spacing:.8px;text-transform:uppercase;margin-bottom:7px}
+.ig input{width:100%;padding:12px 16px;border:1px solid var(--si);border-radius:8px;font-family:'Sora',sans-serif;font-size:15px;color:var(--ink);background:#fff;outline:none;transition:border-color .2s,box-shadow .2s}
+.ig input:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(21,128,61,.1)}
+.cbtn{width:100%;padding:14px;background:var(--g);color:#fff;border:none;border-radius:8px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:background .2s,transform .2s;margin-top:6px}
+.cbtn:hover{background:var(--gl);transform:translateY(-1px)}
+.cres{display:none;margin-top:24px;padding-top:24px;border-top:1px solid var(--si)}
+.cres.show{display:block}
+.crow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.04)}
+.crow:last-child{border:none}
+.clbl{font-size:13px;font-weight:400;color:var(--gr)}
+.cval{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:500;color:var(--ink)}
+.cval.green{color:var(--g)}
+.cbar-wrap{margin-top:20px;height:10px;background:var(--si);border-radius:100px;overflow:hidden;display:flex;gap:2px}
+.cbar{height:100%;transition:width .6s ease}
+.gloss{background:var(--b)}
+.gloss .stitle{color:#fff}
+.gloss .slabel{color:var(--gl)}
+.gloss .slabel::before{background:var(--gl)}
+.gloss-sub{font-size:16px;font-weight:300;color:rgba(255,255,255,.4);max-width:460px;line-height:1.8;margin-bottom:48px}
+.glist{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);border-radius:16px;overflow:hidden}
+.gitem{background:var(--b);padding:28px 32px;cursor:pointer;transition:background .2s}
+.gitem:hover{background:rgba(21,128,61,.07)}
+.gterm{font-family:'Fraunces',serif;font-size:19px;font-weight:800;color:var(--gl);display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.gtog{font-family:monospace;font-size:18px;color:rgba(255,255,255,.25);transition:transform .3s,color .3s}
+.gitem.open .gtog{transform:rotate(45deg);color:var(--gl)}
+.gdef{font-size:13.5px;font-weight:300;color:rgba(255,255,255,.45);line-height:1.8;max-height:0;overflow:hidden;transition:max-height .4s ease,opacity .4s;opacity:0}
+.gitem.open .gdef{max-height:200px;opacity:1}
+.habits{background:var(--cr)}
+.hab-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:56px}
+.hcard{background:var(--wh);border:1px solid var(--si);border-radius:16px;padding:30px 26px;position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s}
+.hcard:hover{transform:translateY(-6px);box-shadow:0 20px 48px rgba(0,0,0,.07)}
+.hcard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--g);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.hcard:hover::after{transform:scaleX(1)}
+.hnum{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--g);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px;display:block}
+.hem{font-size:30px;display:block;margin-bottom:14px}
+.hcard h4{font-family:'Fraunces',serif;font-size:19px;font-weight:800;color:var(--ink);margin-bottom:8px}
+.hcard p{font-size:13px;font-weight:300;color:var(--gr);line-height:1.7}
+.nl{background:var(--g);padding:100px 5%;text-align:center;position:relative;overflow:hidden}
+.nl::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:32px 32px}
+.nl-in{position:relative;z-index:1;max-width:540px;margin:0 auto}
+.nl h2{font-family:'Fraunces',serif;font-size:clamp(34px,5vw,54px);font-weight:900;color:#fff;letter-spacing:-1.5px;margin-bottom:1rem;line-height:1.05}
+.nl p{font-size:17px;font-weight:300;color:rgba(255,255,255,.8);margin-bottom:2.5rem;line-height:1.7}
+.nl-form{display:flex;gap:10px;max-width:440px;margin:0 auto}
+.nl-form input{flex:1;padding:14px 20px;border:none;border-radius:8px;font-family:'Sora',sans-serif;font-size:15px;outline:none;color:var(--ink)}
+.nl-form button{padding:14px 24px;background:var(--b);color:#fff;border:none;border-radius:8px;font-family:'Sora',sans-serif;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .2s}
+.nl-form button:hover{background:var(--ch)}
+footer{background:var(--b);padding:60px 5% 36px;border-top:1px solid rgba(255,255,255,.05)}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;padding-bottom:44px;border-bottom:1px solid rgba(255,255,255,.05);margin-bottom:28px}
+.fb p{font-size:13px;font-weight:300;color:rgba(255,255,255,.35);margin-top:14px;line-height:1.8;max-width:240px}
+.fc h5{font-size:10px;font-weight:600;color:rgba(255,255,255,.25);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px}
+.fc ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.fc a{font-size:13px;font-weight:300;color:rgba(255,255,255,.45);text-decoration:none;transition:color .2s}
+.fc a:hover{color:var(--gl)}
+.fb-bot{display:flex;justify-content:space-between;align-items:center}
+.fcopy{font-size:12px;color:rgba(255,255,255,.2)}
+.fmotto{font-family:'Fraunces',serif;font-size:13px;font-style:italic;color:var(--g)}
+@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s ease}
+.reveal.vis{opacity:1;transform:translateY(0)}
+@media(max-width:900px){
+  .cursor,.cursor-ring{display:none}
+  .nav-links{display:none}
+  .hero-stats{grid-template-columns:1fr 1fr}
+  section{padding:70px 5%}
+  .mindset,.calc-s{grid-template-columns:1fr;gap:44px}
+  .rules-grid,.psych-grid{grid-template-columns:1fr}
+  .hab-grid{grid-template-columns:1fr 1fr}
+  .glist{grid-template-columns:1fr}
+  .ft{grid-template-columns:1fr 1fr;gap:36px}
+  .nl-form{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<nav>
+  <a href="#" class="logo"><div class="logo-sq">SG</div><span class="logo-name">Budgeting <em>With SG</em></span></a>
+  <ul class="nav-links">
+    <li><a href="#mindset">Mindset</a></li>
+    <li><a href="#rules">Rules</a></li>
+    <li><a href="#psychology">Psychology</a></li>
+    <li><a href="#calculator">Calculator</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#habits">Habits</a></li>
+    <li><a href="#newsletter" class="nav-btn">Start Now</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-dots"></div>
+  <div class="hero-inner">
+    <div class="hero-badge"><span></span>Personal Finance · Built Different</div>
+    <h1>Think Richer.<br><i>Spend Smarter.</i></h1>
+    <p class="hero-sub">A fresh, no-jargon take on budgeting, saving, and building the financial life you actually want — starting right now.</p>
+    <div class="hero-btns">
+      <a href="#mindset" class="btn-g">Start Learning</a>
+      <a href="#calculator" class="btn-o">Try the Calculator</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-n">78%</div><div class="hstat-l">of people live paycheck to paycheck without a plan</div></div>
+      <div class="hstat"><div class="hstat-n">$0</div><div class="hstat-l">is what it costs to start your budget today</div></div>
+      <div class="hstat"><div class="hstat-n">3×</div><div class="hstat-l">more wealth built by people who track spending</div></div>
+      <div class="hstat"><div class="hstat-n">6mo</div><div class="hstat-l">emergency fund that makes you feel truly secure</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="tick"><div class="tick-in"><span class="tick-item">Track Every Dollar</span><span class="tick-item">Build Your Emergency Fund</span><span class="tick-item">Pay Yourself First</span><span class="tick-item">Invest Early and Often</span><span class="tick-item">Kill High-Interest Debt</span><span class="tick-item">Know Your Net Worth</span><span class="tick-item">Automate Your Savings</span><span class="tick-item">Live Below Your Means</span><span class="tick-item">Track Every Dollar</span><span class="tick-item">Build Your Emergency Fund</span><span class="tick-item">Pay Yourself First</span><span class="tick-item">Invest Early and Often</span><span class="tick-item">Kill High-Interest Debt</span><span class="tick-item">Know Your Net Worth</span><span class="tick-item">Automate Your Savings</span><span class="tick-item">Live Below Your Means</span></div></div>
+
+<section id="mindset" class="mindset">
+  <div class="reveal">
+    <div class="slabel">The Mindset Shift</div>
+    <h2 class="stitle">Money is a Tool,<br>Not a Report Card</h2>
+    <p class="mind-desc">Most people treat budgeting like a punishment — a way to restrict, deny, and feel guilty about spending. That's backwards. A budget is permission. It tells your money where to go so you stop wondering where it went.</p>
+    <div class="mind-quote"><p>"A budget is telling your money where to go instead of wondering where it went."</p><cite>— Dave Ramsey</cite></div>
+    <p class="mind-desc">The shift from scarcity thinking to abundance thinking changes everything. You stop feeling controlled by money and start feeling in control of it.</p>
+  </div>
+  <div class="mind-cards reveal">
+    <div class="mcard"><div class="mcard-icon">🧠</div><div><h4>Scarcity vs. Abundance Mindset</h4><p>Scarcity thinking keeps you reactive. Abundance thinking makes you proactive. Budgeting is the bridge between the two.</p></div></div>
+    <div class="mcard"><div class="mcard-icon">🎯</div><div><h4>Intention Over Restriction</h4><p>The goal isn't to spend less on everything — it's to spend intentionally. Spend generously on what you value, cut ruthlessly on what you don't.</p></div></div>
+    <div class="mcard"><div class="mcard-icon">⚡</div><div><h4>Consistency Beats Perfection</h4><p>A good budget followed imperfectly for 12 months beats a perfect budget abandoned after 3 weeks. Progress builds wealth.</p></div></div>
+    <div class="mcard"><div class="mcard-icon">🔄</div><div><h4>Your Budget Evolves With You</h4><p>A budget isn't a life sentence — it's a monthly conversation with yourself about what matters right now. Revisit it, own it.</p></div></div>
+  </div>
+</section>
+
+<section id="rules" class="rules">
+  <div class="slabel reveal">The Unbreakable Rules</div>
+  <h2 class="stitle reveal">6 Financial Rules<br>That Actually Work</h2>
+  <p class="rules-sub reveal">These aren't tips. They're principles that hold up whether you make $30,000 or $300,000 a year.</p>
+  <div class="rules-grid reveal">
+    <div class="rcard"><span class="rnum">RULE 01</span><h3>Spend Less Than You Earn</h3><p>The most fundamental rule in personal finance. The gap between income and expenses is your wealth engine — widen it by earning more, spending less, or both.</p><span class="rarr">↗</span></div>
+    <div class="rcard"><span class="rnum">RULE 02</span><h3>Save Before You Spend</h3><p>Automate a savings transfer the moment your paycheck lands. Money you never see in checking is money you'll never miss — and it silently builds your future.</p><span class="rarr">↗</span></div>
+    <div class="rcard"><span class="rnum">RULE 03</span><h3>Build the Safety Net First</h3><p>Before investing, build $1,000 then grow to 3–6 months of expenses. Without it, one emergency undoes months of financial progress instantly.</p><span class="rarr">↗</span></div>
+    <div class="rcard"><span class="rnum">RULE 04</span><h3>Never Pay Interest on Wants</h3><p>Using credit for needs and paying the full balance monthly is smart. Carrying debt on restaurants, clothes, and gadgets is expensive and avoidable.</p><span class="rarr">↗</span></div>
+    <div class="rcard"><span class="rnum">RULE 05</span><h3>Resist Lifestyle Inflation</h3><p>Every raise is an opportunity. Before upgrading your lifestyle, route at least half the increase to savings or investments. Future-you will be grateful.</p><span class="rarr">↗</span></div>
+    <div class="rcard"><span class="rnum">RULE 06</span><h3>Make Time Work for You</h3><p>Compound interest is either your greatest ally or your worst enemy. Start investing early — even tiny amounts — and let time do the heavy lifting.</p><span class="rarr">↗</span></div>
+  </div>
+</section>
+
+<section id="psychology" class="psych">
+  <div class="slabel reveal">The Psychology of Spending</div>
+  <h2 class="stitle reveal">Why Smart People Make<br>Bad Money Decisions</h2>
+  <div class="psych-grid reveal">
+    <div class="pc big"><span class="ghost">01</span><span class="ptag">Cognitive Bias</span><h3>The "I'll Start Next Month" Trap</h3><p>Present bias makes future sacrifices feel easy and future rewards feel distant. The brain naturally discounts the future — which is why you always plan to budget "next month" but never start. The fix? Make future-you automatic by setting up transfers today.</p></div>
+    <div class="pc sm"><span class="pi">💸</span><h4>Emotional Spending</h4><p>Stress, boredom, and celebration all trigger spending. Identify your triggers to interrupt the pattern before it costs you.</p></div>
+    <div class="pc sm inv"><span class="pi">🪄</span><h4>The Latte Factor</h4><p>$6 a day feels harmless. But that's $2,190 a year — real money with real opportunity cost you could be investing.</p></div>
+    <div class="pc sm"><span class="pi">🪞</span><h4>Social Comparison</h4><p>Keeping up with others' lifestyles on a different income is the fastest route to debt. Budget for your life, not Instagram's.</p></div>
+    <div class="pc sm"><span class="pi">🧩</span><h4>Decision Fatigue</h4><p>Willpower depletes through the day. Automate financial decisions so they don't require mental energy to execute every time.</p></div>
+  </div>
+</section>
+
+<section id="calculator" class="calc-s">
+  <div class="reveal">
+    <div class="slabel">Know Your Numbers</div>
+    <h2 class="stitle">The 50/30/20<br>Calculator</h2>
+    <p class="calc-desc">Enter your monthly take-home pay and see exactly how your money should be split. Adjust the percentages to fit your real life situation.</p>
+    <div class="ctips">
+      <div class="ctip">Always use net income, not your gross salary</div>
+      <div class="ctip">Include all sources: job, side hustle, benefits</div>
+      <div class="ctip">Treat savings like a bill — pay it first</div>
+      <div class="ctip">Adjust percentages as your lifestyle demands</div>
+      <div class="ctip">Recalculate every time your income changes</div>
+    </div>
+  </div>
+  <div class="reveal">
+    <div class="cbox">
+      <h3>Monthly Budget Breakdown</h3>
+      <p class="csub">Based on your take-home income</p>
+      <div class="ig"><label>Monthly Take-Home Income ($)</label><input type="number" id="inc" placeholder="e.g. 3500" min="0"></div>
+      <div class="ig"><label>Needs % (default 50)</label><input type="number" id="np" value="50" min="0" max="100"></div>
+      <div class="ig"><label>Wants % (default 30)</label><input type="number" id="wp" value="30" min="0" max="100"></div>
+      <div class="ig"><label>Savings % (default 20)</label><input type="number" id="sp" value="20" min="0" max="100"></div>
+      <button class="cbtn" onclick="calc()">Calculate My Budget →</button>
+      <div class="cres" id="cr">
+        <div class="crow"><span class="clbl">Needs (housing, food, transport)</span><span class="cval" id="nv">—</span></div>
+        <div class="crow"><span class="clbl">Wants (dining, entertainment)</span><span class="cval" id="wv">—</span></div>
+        <div class="crow"><span class="clbl">Savings & Investments</span><span class="cval green" id="sv">—</span></div>
+        <div class="crow"><span class="clbl">Projected Annual Savings</span><span class="cval green" id="av">—</span></div>
+        <div class="cbar-wrap"><div class="cbar" id="nb" style="background:#15803d;width:0%"></div><div class="cbar" id="wb" style="background:#4ade80;width:0%"></div><div class="cbar" id="sb" style="background:#050c05;width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="glossary" class="gloss">
+  <div class="slabel reveal">Know the Language</div>
+  <h2 class="stitle reveal">Financial Glossary</h2>
+  <p class="gloss-sub reveal">The financial world loves confusing jargon. Here's what it actually means in plain English.</p>
+  <div class="glist reveal">
+    <div class="gitem" onclick="tog(this)"><div class="gterm">Net Worth<span class="gtog">+</span></div><div class="gdef">Total assets (cash, investments, property) minus total liabilities (loans, debt, mortgage). This single number tells your true financial position. Positive means you own more than you owe. The goal is to grow it consistently over time.</div></div>
+    <div class="gitem" onclick="tog(this)"><div class="gterm">Compound Interest<span class="gtog">+</span></div><div class="gdef">Earning interest on your interest. $1,000 at 7% earns $70, then next year you earn 7% on $1,070. Over decades this creates exponential growth. Time is the key ingredient — start early even with small amounts.</div></div>
+    <div class="gitem" onclick="tog(this)"><div class="gterm">Liquidity<span class="gtog">+</span></div><div class="gdef">How quickly you can convert an asset into cash without losing value. Cash is perfectly liquid. A house is illiquid. Your emergency fund must be highly liquid so you can access it immediately when life happens unexpectedly.</div></div>
+    <div class="gitem" onclick="tog(this)"><div class="gterm">APY vs APR<span class="gtog">+</span></div><div class="gdef">APY (Annual Percentage Yield) includes compound interest — what savings accounts advertise. APR (Annual Percentage Rate) is what loans and credit cards charge. Higher APY is great for savings. Lower APR is great for debt. Never confuse the two.</div></div>
+    <div class="gitem" onclick="tog(this)"><div class="gterm">Debt-to-Income Ratio<span class="gtog">+</span></div><div class="gdef">Monthly debt payments divided by gross monthly income. Lenders use this for loan applications. Below 36% is healthy. Above 43% makes mortgage approval very difficult. Lowering it should be a priority if yours is high.</div></div>
+    <div class="gitem" onclick="tog(this)"><div class="gterm">Index Fund<span class="gtog">+</span></div><div class="gdef">An investment fund that tracks a market index like the S&P 500 by holding all the stocks in it. Low fees, automatic diversification, strong long-term returns. Warren Buffett recommends them for most individual investors.</div></div>
+    <div class="gitem" onclick="tog(this)"><div class="gterm">TFSA / RRSP<span class="gtog">+</span></div><div class="gdef">Canadian tax-advantaged accounts. RRSP gives a tax deduction now but you pay tax on withdrawal. TFSA uses after-tax dollars but all growth and withdrawals are completely tax-free — more flexible for most people starting out.</div></div>
+    <div class="gitem" onclick="tog(this)"><div class="gterm">Dollar-Cost Averaging<span class="gtog">+</span></div><div class="gdef">Investing a fixed dollar amount on a regular schedule regardless of market prices. When prices are low you buy more shares. When high you buy fewer. This smooths volatility and removes the emotional pressure of timing the market perfectly.</div></div>
+  </div>
+</section>
+
+<section id="habits" class="habits">
+  <div class="slabel reveal">Daily Practice</div>
+  <h2 class="stitle reveal">8 Habits of Financially<br>Healthy People</h2>
+  <div class="hab-grid">
+    <div class="hcard reveal"><span class="hnum">Habit 01</span><span class="hem">📊</span><h4>They Check In Weekly</h4><p>Just 10 minutes every Sunday to see where things stand. Awareness prevents the nasty surprise at month end.</p></div>
+    <div class="hcard reveal"><span class="hnum">Habit 02</span><span class="hem">🧾</span><h4>They Know Their Numbers</h4><p>Exact income, expenses, debt balances, net worth. Not roughly — exactly. Knowledge eliminates financial anxiety.</p></div>
+    <div class="hcard reveal"><span class="hnum">Habit 03</span><span class="hem">⏳</span><h4>They Wait Before Buying</h4><p>The 48-hour rule for anything over $50. Most impulse purchases feel completely unnecessary two days later.</p></div>
+    <div class="hcard reveal"><span class="hnum">Habit 04</span><span class="hem">🤖</span><h4>They Automate Everything</h4><p>Savings, investments, bills — all on autopilot. Good financial behavior shouldn't require daily willpower.</p></div>
+    <div class="hcard reveal"><span class="hnum">Habit 05</span><span class="hem">🎯</span><h4>They Budget with Purpose</h4><p>Every category connects to a real goal. Goals make restrictions feel genuinely meaningful and worth it.</p></div>
+    <div class="hcard reveal"><span class="hnum">Habit 06</span><span class="hem">📚</span><h4>They Keep Learning</h4><p>One finance book or podcast per month. Financial literacy compounds just like money — slowly, then all at once.</p></div>
+    <div class="hcard reveal"><span class="hnum">Habit 07</span><span class="hem">💬</span><h4>They Talk About Money</h4><p>With partners, friends, mentors. The money taboo keeps people isolated. Breaking it accelerates growth fast.</p></div>
+    <div class="hcard reveal"><span class="hnum">Habit 08</span><span class="hem">🏆</span><h4>They Celebrate Progress</h4><p>Paid off a debt? Hit a savings goal? They notice it. Small wins acknowledged consistently build lasting motivation.</p></div>
+  </div>
+</section>
+
+<section id="newsletter" class="nl">
+  <div class="nl-in">
+    <h2>Ready to Take Control of Your Money?</h2>
+    <p>Join the Budgeting With SG community. Weekly tips, real strategies, and honest talk about building the financial life you deserve.</p>
+    <div class="nl-form">
+      <input type="email" placeholder="your@email.com">
+      <button onclick="this.textContent='You are in!';this.style.background='#14532d';this.disabled=true">Let's Go</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="ft">
+    <div class="fb"><a href="#" class="logo"><div class="logo-sq">SG</div><span class="logo-name">Budgeting <em>With SG</em></span></a><p>Making personal finance clear, honest, and actually useful for real people building real lives.</p></div>
+    <div class="fc"><h5>Learn</h5><ul><li><a href="#mindset">Mindset</a></li><li><a href="#rules">Financial Rules</a></li><li><a href="#psychology">Psychology</a></li><li><a href="#habits">Habits</a></li></ul></div>
+    <div class="fc"><h5>Tools</h5><ul><li><a href="#calculator">Budget Calculator</a></li><li><a href="#glossary">Glossary</a></li></ul></div>
+    <div class="fc"><h5>Topics</h5><ul><li><a href="#">Emergency Funds</a></li><li><a href="#">Debt Payoff</a></li><li><a href="#">Investing Basics</a></li><li><a href="#">Tax Planning</a></li></ul></div>
+  </div>
+  <div class="fb-bot"><span class="fcopy">2025 Budgeting With SG. Built with intention.</span><span class="fmotto">"Small steps, big results."</span></div>
+</footer>
+
+<script>
+const cur=document.getElementById('cur'),ring=document.getElementById('ring');
+document.addEventListener('mousemove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';setTimeout(()=>{ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px'},60)});
+document.querySelectorAll('a,button,.rcard,.gitem,.hcard,.mcard,.pc').forEach(el=>{el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';ring.style.opacity='0'});el.addEventListener('mouseleave',()=>{cur.style.width='12px';cur.style.height='12px';ring.style.opacity='.5'})});
+const obs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target)}})},{threshold:.08,rootMargin:'0px 0px -50px 0px'});
+document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=`${(i%4)*.08}s`;obs.observe(el)});
+function calc(){
+  const inc=parseFloat(document.getElementById('inc').value);
+  const np=parseFloat(document.getElementById('np').value)||50;
+  const wp=parseFloat(document.getElementById('wp').value)||30;
+  const sp=parseFloat(document.getElementById('sp').value)||20;
+  if(!inc||inc<=0){alert('Please enter a valid income.');return;}
+  const fmt=n=>'$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  document.getElementById('nv').textContent=fmt(inc*np/100);
+  document.getElementById('wv').textContent=fmt(inc*wp/100);
+  document.getElementById('sv').textContent=fmt(inc*sp/100);
+  document.getElementById('av').textContent=fmt(inc*sp/100*12);
+  document.getElementById('nb').style.width=np+'%';
+  document.getElementById('wb').style.width=wp+'%';
+  document.getElementById('sb').style.width=sp+'%';
+  const r=document.getElementById('cr');r.classList.add('show');r.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function tog(el){const open=el.classList.contains('open');document.querySelectorAll('.gitem').forEach(i=>i.classList.remove('open'));if(!open)el.classList.add('open')}
+const secs=document.querySelectorAll('section[id]');
+window.addEventListener('scroll',()=>{let c='';secs.forEach(s=>{if(window.scrollY>=s.offsetTop-100)c=s.id});document.querySelectorAll('.nav-links a').forEach(a=>{a.style.color=a.getAttribute('href')==='#'+c?'#4ade80':''})});
+</script>
+</body>
+</html>
